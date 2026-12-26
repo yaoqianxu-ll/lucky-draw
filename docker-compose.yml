@@ -1,0 +1,18 @@
+services:
+  lucky-draw:
+    build: .
+    image: lucky-draw:latest
+    container_name: lucky-draw
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PORT=${PORT:-8091}
+      - DATA_DIR=/app/data
+      - STATIC_DIR=/app/static
+      - TZ=Asia/Shanghai
+    ports:
+      - "127.0.0.1:${PORT:-8091}:${PORT:-8091}"
+    volumes:
+      - ./data:/app/data
+    mem_limit: 128m

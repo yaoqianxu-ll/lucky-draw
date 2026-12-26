@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新春抽奖 · 管理后台</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23b81c22'/%3E%3Ctext x='50' y='72' font-family='Songti SC,STSong,serif' font-size='62' font-weight='900' text-anchor='middle' fill='%23ffd977'%3E%E7%A6%8F%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #2a0307;
+      --card: rgba(255, 243, 214, .06);
+      --line: rgba(255, 217, 138, .2);
+      --gold: #ffd98a;
+      --gold-strong: #f0c463;
+      --cream: #fff3d6;
+      --muted: rgba(255, 243, 214, .58);
+      --red: #c91f2b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--cream);
+      background:
+        radial-gradient(1000px 600px at 80% 0%, rgba(255, 190, 96, .14), transparent 60%),
+        radial-gradient(800px 700px at 0% 100%, rgba(226, 48, 58, .2), transparent 60%),
+        linear-gradient(180deg, #560811 0%, #2a0307 60%, #1c0205 100%);
+      min-height: 100vh;
+      padding: 26px 20px 50px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .seal {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      font-family: var(--font-serif); font-weight: 900; font-size: 19px; color: #ffecb5;
+      background: linear-gradient(140deg, #d22a2f, #8e0f1c);
+      border: 1px solid rgba(255, 224, 155, .7); border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+      transform: rotate(-3deg);
+    }
+    .brand h1 { margin: 0; font-size: 15px; letter-spacing: .14em; color: var(--gold); font-weight: 700; }
+    .brand small { display: block; font-size: 10px; letter-spacing: .18em; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .link-btn {
+      background: transparent; border: 1px solid var(--line); color: var(--gold);
+      height: 36px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+      font-family: inherit; font-size: 11.5px; letter-spacing: .1em;
+    }
+    .link-btn:hover { background: rgba(255, 217, 138, .1); }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255, 243, 214, .065), rgba(255, 243, 214, .025));
+      border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 4px; font-family: var(--font-serif); font-size: 19px; letter-spacing: .08em; }
+    .panel .sub { margin: 0 0 16px; font-size: 11.5px; color: var(--muted); line-height: 1.7; letter-spacing: .03em; }
+
+    .login-box { max-width: 420px; margin: 9vh auto 0; }
+    .login-box input {
+      width: 100%; height: 48px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 217, 138, .28); background: rgba(30, 2, 5, .5);
+      color: var(--cream); font-family: inherit; font-size: 15px; outline: none;
+    }
+    .login-box input:focus { border-color: rgba(255, 217, 138, .75); }
+    .btn-primary {
+      width: 100%; height: 48px; margin-top: 12px; border: none; border-radius: 999px; cursor: pointer;
+      font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: .2em; color: #5b0b12;
+      background: linear-gradient(135deg, #ffe6a4, #f3c55f 45%, #d99a32);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .3); transition: transform .15s ease, filter .15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-primary:disabled { opacity: .6; cursor: wait; }
+    .msg { min-height: 18px; margin: 10px 0 0; font-size: 11.5px; color: #ffc9c2; }
+    .msg.ok { color: #bfe8b8; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat {
+      border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+      background: rgba(255, 243, 214, .045);
+    }
+    .stat .k { font-size: 10.5px; letter-spacing: .12em; color: var(--muted); }
+    .stat .v { margin-top: 5px; font-family: var(--font-serif); font-weight: 900; font-size: 25px; color: var(--gold); }
+    .stat .v small { font-family: var(--font-sans); font-size: 12px; font-weight: 400; opacity: .55; margin-left: 3px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 9px 8px; font-size: 12.5px; border-bottom: 1px solid rgba(255, 217, 138, .1); }
+    th { font-size: 10.5px; letter-spacing: .1em; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    td { color: var(--cream); }
+    .table-scroll { overflow-x: auto; }
+    .money { font-family: var(--font-serif); font-weight: 800; color: var(--gold); white-space: nowrap; }
+    input.cell {
+      width: 100px; height: 34px; padding: 0 9px; border-radius: 8px;
+      border: 1px solid rgba(255, 217, 138, .24); background: rgba(30, 2, 5, .45);
+      color: var(--cream); font-family: inherit; font-size: 13px; outline: none;
+    }
+    input.cell:focus { border-color: rgba(255, 217, 138, .7); }
+    input.cell.qty { width: 76px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .btn-ghost {
+      height: 36px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: transparent; color: var(--gold);
+      font-family: inherit; font-size: 11.5px; letter-spacing: .08em;
+    }
+    .btn-ghost:hover { background: rgba(255, 217, 138, .1); }
+    .btn-danger { border-color: rgba(255, 150, 150, .4); color: #ffb7b0; }
+    .btn-danger:hover { background: rgba(255, 100, 100, .12); }
+    .tag {
+      display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid rgba(255, 217, 138, .25); color: var(--gold); opacity: .85;
+    }
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .empty { text-align: center; padding: 26px 0; color: rgba(255, 243, 214, .35); font-size: 12px; }
+    .hide { display: none !important; }
+
+    @media (max-width: 720px) {
+      body { padding: 18px 12px 40px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .panel { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 登录 -->
+    <section id="loginView" class="panel login-box">
+      <h2>管理后台 · 登录</h2>
+      <p class="sub">输入管理口令后才能查看抽奖记录和调整奖池。</p>
+      <form id="loginForm">
+        <input id="pwdInput" type="password" placeholder="管理口令" autocomplete="current-password" required>
+        <button class="btn-primary" id="loginBtn" type="submit">进入后台</button>
+      </form>
+      <p class="msg" id="loginMsg"></p>
+    </section>
+
+    <!-- 主界面 -->
+    <div id="appView" class="hide">
+      <div class="top">
+        <div class="brand">
+          <span class="seal">福</span>
+          <div>
+            <h1>新春抽奖 · 管理后台</h1>
+            <small id="siteLabel">lucky draw admin</small>
+          </div>
+        </div>
+        <button class="link-btn" id="logoutBtn" type="button">退出登录</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">已抽出</div><div class="v"><span id="statDrawn">0</span><small>份</small></div></div>
+        <div class="stat"><div class="k">奖池总数</div><div class="v"><span id="statTotal">0</span><small>份</small></div></div>
+        <div class="stat"><div class="k">剩余</div><div class="v"><span id="statRemain">0</span><small>份</small></div></div>
+        <div class="stat"><div class="k">已发出金额</div><div class="v"><small>¥</small><span id="statMoney">0.00</span></div></div>
+      </div>
+
+      <section class="panel">
+        <h2>奖池设置</h2>
+        <p class="sub">每一档写「金额 + 份数」，最多 9 档（对应转盘 9 个祝福扇区）。保存后剩余数量 = 份数 − 已抽出的该档数量。</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>金额（¥）</th><th>份数</th><th>已抽</th><th>剩余</th><th></th></tr>
+            </thead>
+            <tbody id="poolRows"></tbody>
+          </table>
+        </div>
+        <div class="row-actions">
+          <button class="btn-ghost" id="addRowBtn" type="button">＋ 添加一档</button>
+          <button class="btn-ghost" id="savePoolBtn" type="button">保存奖池</button>
+          <span class="muted" id="poolHint"></span>
+        </div>
+        <p class="msg" id="poolMsg"></p>
+      </section>
+
+      <section class="panel">
+        <h2>抽奖记录 <span class="tag" id="recCount">0 条</span></h2>
+        <p class="sub">名字在抽中时即已写入；删除记录会把对应份数退回奖池，这个名可以重新抽。</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>名字</th><th>金额</th><th>祝福语</th><th>抽奖时间</th><th>操作</th></tr>
+            </thead>
+            <tbody id="recRows"></tbody>
+          </table>
+        </div>
+        <div class="row-actions">
+          <button class="btn-ghost" id="refreshBtn" type="button">刷新</button>
+          <button class="btn-ghost" id="exportBtn" type="button">导出 CSV</button>
+          <button class="btn-ghost btn-danger" id="resetBtn" type="button">清空记录并重置奖池</button>
+        </div>
+        <p class="msg" id="recMsg"></p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const loginView = $('loginView'), appView = $('appView');
+    const loginForm = $('loginForm'), pwdInput = $('pwdInput'), loginBtn = $('loginBtn'), loginMsg = $('loginMsg');
+    const poolRows = $('poolRows'), addRowBtn = $('addRowBtn'), savePoolBtn = $('savePoolBtn'), poolMsg = $('poolMsg'), poolHint = $('poolHint');
+    const recRows = $('recRows'), recCount = $('recCount'), recMsg = $('recMsg');
+    const refreshBtn = $('refreshBtn'), exportBtn = $('exportBtn'), resetBtn = $('resetBtn'), logoutBtn = $('logoutBtn');
+
+    // 站点名从 host 里取，避免在源码里写死自己的域名
+    document.getElementById('siteLabel').textContent = location.hostname.replace(/^lucky\./, '');
+
+    let token = sessionStorage.getItem('lucky-admin-token') || '';
+    let state = null;
+
+    async function api(path, opts = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+      if (token) headers['X-Admin-Token'] = token;
+      const res = await fetch(path, Object.assign({}, opts, { headers }));
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (res.status === 401 || res.status === 429) {
+        if (res.status === 401) logout(false);
+        throw new Error((data && data.error) || '需要重新登录');
+      }
+      if (!res.ok || !data || data.ok === false) {
+        throw new Error((data && data.error) || '请求失败');
+      }
+      return data;
+    }
+
+    function showLogin(msg) {
+      appView.classList.add('hide');
+      loginView.classList.remove('hide');
+      if (msg) { loginMsg.textContent = msg; }
+      pwdInput.focus();
+    }
+
+    function logout(clearMsg) {
+      token = '';
+      sessionStorage.removeItem('lucky-admin-token');
+      showLogin(clearMsg === false ? '' : '已退出登录');
+    }
+
+    function render() {
+      if (!state) return;
+      const draws = state.records || [];
+      const pool = state.pool || [];
+      $('statDrawn').textContent = draws.length;
+      $('statTotal').textContent = state.total;
+      $('statRemain').textContent = state.remaining;
+      const sum = draws.reduce((s, r) => s + Number(r.amount || 0), 0);
+      $('statMoney').textContent = sum.toFixed(2);
+
+      // 奖池行
+      const usedByAmount = {};
+      draws.forEach(r => { usedByAmount[r.amount] = (usedByAmount[r.amount] || 0) + 1; });
+      poolRows.innerHTML = pool.map((p, i) => {
+        const used = usedByAmount[p.amount] || 0;
+        return `<tr data-row="${i}">
+          <td><input class="cell amt" type="number" step="0.01" min="0.01" value="${Number(p.amount).toFixed(2)}"></td>
+          <td><input class="cell qty" type="number" step="1" min="0" value="${p.qty}"></td>
+          <td>${used}</td>
+          <td class="money">${p.remaining}</td>
+          <td><button class="btn-ghost btn-danger del-row" type="button">删除</button></td>
+        </tr>`;
+      }).join('');
+      poolHint.textContent = `当前 ${pool.length}/9 档` + (state.updated_at ? ` · 上次更新 ${state.updated_at}` : '');
+
+      // 抽奖记录
+      recCount.textContent = `${draws.length} 条`;
+      if (!draws.length) {
+        recRows.innerHTML = `<tr><td colspan="5" class="empty">还没有人抽奖</td></tr>`;
+      } else {
+        recRows.innerHTML = draws.map(r => `<tr>
+          <td>${escapeHtml(r.name)}</td>
+          <td class="money">¥${Number(r.amount).toFixed(2)}</td>
+          <td>${escapeHtml(r.blessing || '')}</td>
+          <td class="muted">${escapeHtml(r.created || '')}</td>
+          <td><button class="btn-ghost btn-danger del-rec" data-id="${r.id}" type="button">删除</button></td>
+        </tr>`).join('');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function loadState() {
+      state = await api('/api/admin/state');
+      loginView.classList.add('hide');
+      appView.classList.remove('hide');
+      render();
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginMsg.textContent = '';
+      loginBtn.disabled = true;
+      loginBtn.textContent = '正在验证…';
+      try {
+        const data = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: pwdInput.value }) });
+        token = data.token;
+        sessionStorage.setItem('lucky-admin-token', token);
+        pwdInput.value = '';
+        await loadState();
+        loginMsg.textContent = '';
+      } catch (err) {
+        loginMsg.textContent = err.message;
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = '进入后台';
+      }
+    });
+
+    addRowBtn.addEventListener('click', () => {
+      const count = poolRows.querySelectorAll('tr').length;
+      if (count >= 9) { poolMsg.textContent = '最多 9 档哦'; return; }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><input class="cell amt" type="number" step="0.01" min="0.01" placeholder="8.88"></td>
+        <td><input class="cell qty" type="number" step="1" min="0" value="1"></td>
+        <td>0</td><td class="money">待保存</td>
+        <td><button class="btn-ghost btn-danger del-row" type="button">删除</button></td>`;
+      poolRows.appendChild(tr);
+      poolHint.textContent = `当前 ${poolRows.querySelectorAll('tr').length}/9 档`;
+      tr.querySelector('.amt').focus();
+    });
+
+    poolRows.addEventListener('click', (e) => {
+      const btn = e.target.closest('.del-row');
+      if (!btn) return;
+      btn.closest('tr').remove();
+      poolHint.textContent = `当前 ${poolRows.querySelectorAll('tr').length}/9 档`;
+    });
+
+    savePoolBtn.addEventListener('click', async () => {
+      poolMsg.textContent = '';
+      poolMsg.className = 'msg';
+      const items = [];
+      for (const tr of poolRows.querySelectorAll('tr')) {
+        const amtRaw = tr.querySelector('.amt').value.trim();
+        const qtyRaw = tr.querySelector('.qty').value.trim();
+        if (!amtRaw) continue;
+        const amount = Number(amtRaw);
+        const qty = Number(qtyRaw);
+        if (!isFinite(amount) || amount <= 0 || !Number.isInteger(qty) || qty < 0) {
+          poolMsg.textContent = '金额或份数填得不对，检查一下';
+          return;
+        }
+        if (items.some(x => Math.abs(x.amount - amount) < 0.001)) {
+          poolMsg.textContent = `金额 ${amount.toFixed(2)} 重复了`;
+          return;
+        }
+        items.push({ amount, qty });
+      }
+      if (!items.length) { poolMsg.textContent = '至少留一档'; return; }
+      if (items.length > 9) { poolMsg.textContent = '最多 9 档'; return; }
+      savePoolBtn.disabled = true;
+      savePoolBtn.textContent = '保存中…';
+      try {
+        state = await api('/api/admin/pool', { method: 'POST', body: JSON.stringify({ items }) });
+        render();
+        poolMsg.className = 'msg ok';
+        poolMsg.textContent = '奖池已保存';
+      } catch (err) {
+        poolMsg.textContent = err.message;
+      } finally {
+        savePoolBtn.disabled = false;
+        savePoolBtn.textContent = '保存奖池';
+      }
+    });
+
+    recRows.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.del-rec');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const row = state.records.find(r => String(r.id) === String(id));
+      if (!row) return;
+      if (!confirm(`删除「${row.name}」的 ${Number(row.amount).toFixed(2)} 元记录？该份会退回奖池。`)) return;
+      try {
+        state = await api(`/api/admin/record/${id}`, { method: 'DELETE' });
+        render();
+        recMsg.className = 'msg ok';
+        recMsg.textContent = '已删除并退回奖池';
+      } catch (err) { recMsg.textContent = err.message; }
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      recMsg.textContent = '';
+      try {
+        state = await api('/api/admin/state');
+        render();
+        recMsg.className = 'msg ok';
+        recMsg.textContent = '已刷新';
+      } catch (err) { recMsg.textContent = err.message; }
+    });
+
+    exportBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/admin/export', { headers: { 'X-Admin-Token': token } });
+        if (!res.ok) throw new Error('导出失败');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lucky-draw-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) { recMsg.textContent = err.message; }
+    });
+
+    resetBtn.addEventListener('click', async () => {
+      if (!confirm('确定清空所有抽奖记录，并把奖池剩余数量恢复成设定份数吗？此操作不可撤销。')) return;
+      try {
+        state = await api('/api/admin/reset', { method: 'POST', body: '{}' });
+        render();
+        recMsg.className = 'msg ok';
+        recMsg.textContent = '已清空记录并重置奖池';
+      } catch (err) { recMsg.textContent = err.message; }
+    });
+
+    logoutBtn.addEventListener('click', () => logout());
+
+    async function boot() {
+      if (!token) { showLogin(); return; }
+      try { await loadState(); }
+      catch (err) { showLogin(err.message); }
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>
